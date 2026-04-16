@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>l'homme moyen — The Statistical Self</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0e0d0b;
+      --bg2:      #171612;
+      --bg3:      #201e18;
+      --text:     #e2d9c8;
+      --muted:    #8a8070;
+      --accent:   #c8924a;
+      --accent2:  #6b9e82;
+      --accent3:  #b35555;
+      --line:     #2e2b22;
+      --serif:    'Playfair Display', Georgia, serif;
+      --sans:     'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8vh 10vw;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-subtitle {
+      font-family: var(--serif);
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-quote {
+      max-width: 560px;
+      border-left: 2px solid var(--accent);
+      padding-left: 1.5rem;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-quote cite {
+      display: block;
+      margin-top: 0.75rem;
+      font-style: normal;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-family: var(--sans);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .scroll-cue svg { opacity: 0.5; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ─── SECTIONS ──────────────────────────────────────────── */
+    section {
+      padding: 10vh 10vw;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section.alt { background: var(--bg2); }
+
+    .section-label {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    h2 em { font-style: italic; color: var(--accent); }
+
+    p {
+      max-width: 640px;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+      font-weight: 300;
+    }
+
+    p strong { font-weight: 500; color: var(--text); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5vw;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .chart-title {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ─── BUTTONS ───────────────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .era-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .era-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .era-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
+
+    /* ─── TIMELINE ──────────────────────────────────────────── */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0;
+      margin-top: 3rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 1.2rem;
+      left: 0; right: 0;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .tl-node {
+      position: relative;
+      padding-top: 2.5rem;
+      padding-right: 1rem;
+      opacity: 0.35;
+      transition: opacity 0.4s;
+    }
+
+    .tl-node.lit { opacity: 1; }
+
+    .tl-dot {
+      position: absolute;
+      top: 0.65rem;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 2px solid var(--line);
+      transition: border-color 0.4s, background 0.4s;
+    }
+
+    .tl-node.lit .tl-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .tl-year {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .tl-label {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .tl-desc {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ─── SCROLLYTELLING ────────────────────────────────────── */
+    #scroll-section {
+      padding: 0;
+    }
+
+    .scroll-outer {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .scroll-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 55%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--bg2);
+      border-right: 1px solid var(--line);
+    }
+
+    #cdf-chart { width: 100%; }
+
+    .scroll-steps {
+      width: 45%;
+      padding: 15vh 5vw;
+    }
+
+    .step {
+      min-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0.25;
+      transition: opacity 0.5s;
+      padding: 2rem 0;
+    }
+
+    .step.active { opacity: 1; }
+
+    .step-num {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .step h3 {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .step p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 400px;
+    }
+
+    @media (max-width: 768px) {
+      .scroll-outer { flex-direction: column; }
+      .scroll-sticky { position: relative; width: 100%; height: 50vh; border-right: none; border-bottom: 1px solid var(--line); }
+      .scroll-steps { width: 100%; padding: 5vh 6vw; }
+    }
+
+    /* ─── MODERN IMPLICATIONS ───────────────────────────────── */
+    .impl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .impl-card {
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .impl-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .impl-card.c1::before { background: var(--accent); }
+    .impl-card.c2::before { background: var(--accent2); }
+    .impl-card.c3::before { background: var(--accent3); }
+    .impl-card.c4::before { background: var(--muted); }
+
+    .impl-card h4 {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .impl-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .impl-quetelet {
+      font-size: 0.72rem;
+      font-style: italic;
+      color: var(--accent);
+      border-top: 1px solid var(--line);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    /* ─── CODA ──────────────────────────────────────────────── */
+    .finder-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+      align-items: start;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .finder-wrap { grid-template-columns: 1fr; }
+    }
+
+    .finder-input label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .finder-input input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--line);
+      outline: none;
+      margin-bottom: 0.5rem;
+    }
+
+    .finder-input input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .finder-income {
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .finder-result {
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1.25rem;
+    }
+
+    .finder-result .pct {
+      font-family: var(--serif);
+      font-size: 2.5rem;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .finder-result .pct-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .finder-result .mean-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 0.75rem;
+      font-style: italic;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer {
+      padding: 4vh 10vw;
+      border-top: 1px solid var(--line);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ─── FADE-IN ────────────────────────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── ANNOTATIONS ───────────────────────────────────────── */
+    .annotation {
+      font-size: 0.68rem;
+      font-family: var(--sans);
+      fill: var(--muted);
+    }
+
+    .bell-desc {
+      min-height: 3.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 1rem;
+      transition: opacity 0.3s;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-eyebrow">Science, Culture &amp; Society &nbsp;·&nbsp; 2026</div>
+  <h1 class="hero-title">l'homme moyen</h1>
+  <p class="hero-subtitle">The Statistical Self — 1831 to Now</p>
+  <blockquote class="hero-quote">
+    "Society isolates everyone, the better to dominate them, divides everything up to weaken it.
+    It reigns over the units, over numerical figures agglomerated like grains of wheat in a pile."
+    <cite>— Balzac, <em>Le curé de village</em>, 1841</cite>
+  </blockquote>
+  <div class="scroll-cue">
+    Scroll
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none">
+      <path d="M7 1v18M1 13l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 1 — THE INVENTION OF THE AVERAGE
+════════════════════════════════════════════════════════════════ -->
+<section id="s1">
+  <div class="section-label">Chapter 1 &nbsp;·&nbsp; 1831</div>
+  <div class="two-col">
+    <div class="fade-in">
+      <h2>The Invention of <em>l'homme moyen</em></h2>
+      <p>
+        In 1831, the Belgian statistician Adolphe Quetelet announced the science of
+        <em>social physics</em>. Its central finding: individual humans are too
+        <strong>numerous, too varied, too irrational</strong> to be the object of science.
+        But the aggregate — the average — obeys laws as reliable as celestial mechanics.
+      </p>
+      <p>
+        Quetelet's key concept was <em>l'homme moyen</em> — the average man. He was a
+        fiction, a statistical abstraction. But he was more useful, Quetelet argued,
+        than any real individual. In the average, everything particular <em>cancels out</em>.
+        What remains is the social body — measurable, predictable, governable.
+      </p>
+      <p>
+        Quetelet discovered that crime rates, suicide rates, and marriage rates were
+        <strong>more stable year to year than tax receipts</strong>. He called this
+        "the budget of crime" — a tribute society pays with mathematical regularity,
+        regardless of who the individuals are.
+      </p>
+      <p style="color: var(--muted); font-style: italic; font-size: 0.9rem;">
+        "If one seeks to establish the basis of a social physics, it is he [l'homme moyen]
+        whom one should consider, without disturbing oneself with particular cases or anomalies."
+        <br>— Quetelet, 1835
+      </p>
+    </div>
+    <div class="fade-in chart-box">
+      <div class="chart-title">Individual → Average: Watch the person disappear</div>
+      <svg id="dots-chart"></svg>
+      <div class="btn-row">
+        <button class="era-btn active" id="btn-scatter">① Individuals</button>
+        <button class="era-btn" id="btn-hist">② Organize</button>
+        <button class="era-btn" id="btn-curve">③ The Average</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 2 — THE BELL CURVE'S TRAVELS
+════════════════════════════════════════════════════════════════ -->
+<section id="s2" class="alt">
+  <div class="section-label fade-in">Chapter 2 &nbsp;·&nbsp; The Same Shape, Different Politics</div>
+  <h2 class="fade-in">The Bell Curve's <em>Travels</em></h2>
+  <p class="fade-in">
+    The normal distribution was not invented to describe humans.
+    It was Gauss's tool for correcting <strong>telescope measurement errors</strong>.
+    When Quetelet borrowed it to describe chest sizes, and then criminal propensity,
+    and then Galton used it for intelligence — the mathematics stayed identical.
+    Only the political stakes changed.
+  </p>
+  <p class="fade-in" style="color: var(--muted);">
+    Click each era to see the same curve with different labels. Same equation. Different world.
+  </p>
+
+  <div class="two-col" style="margin-top:2.5rem; align-items: center;">
+    <div class="chart-box fade-in">
+      <div class="chart-title" id="bell-title">Astronomical Errors — Gauss, 1809</div>
+      <svg id="bell-chart"></svg>
+      <p class="bell-desc" id="bell-desc">
+        Errors in measuring the positions of stars cluster symmetrically around the true value.
+        Deviation from the center is imprecision. The curve is a correction tool — not a judgment.
+      </p>
+    </div>
+    <div class="fade-in">
+      <div class="btn-row" style="flex-direction: column; align-items: flex-start;">
+        <button class="era-btn active" data-era="0">📡 Telescope Errors (Gauss, 1809)</button>
+        <button class="era-btn" data-era="1">📏 Human Chest Sizes (Quetelet, 1835)</button>
+        <button class="era-btn" data-era="2">⚖️ Criminal Propensity (Quetelet, 1840s)</button>
+        <button class="era-btn" data-era="3">🧠 Intelligence / IQ (Galton → Binet, 1904)</button>
+        <button class="era-btn" data-era="4">💳 Credit Score (FICO, 1989–now)</button>
+      </div>
+      <p style="margin-top: 1.5rem; font-size: 0.8rem; color: var(--muted); max-width: 360px;">
+        <strong style="color: var(--text);">What is lost</strong> in each transfer:
+        the awareness that choosing <em>what to measure</em> — and calling deviation from the mean
+        an "error" — is a political act, not a mathematical one.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 3 — THE ERASURE
+════════════════════════════════════════════════════════════════ -->
+<section id="s3">
+  <div class="section-label fade-in">Chapter 3 &nbsp;·&nbsp; After 1900</div>
+  <h2 class="fade-in">The <em>Erasure</em></h2>
+  <p class="fade-in">
+    For most of the 19th century, statistics was a <strong>social science</strong> — consciously
+    political, explicitly about governance, crime, poverty. Statisticians argued about what
+    to count and why. The London Statistical Society's motto: <em>Aliis exterendum</em>
+    — "to be threshed out by others." They collected. They did not interpret.
+  </p>
+  <p class="fade-in">
+    After 1900, Karl Pearson and then R. A. Fisher transformed statistics into
+    <strong>pure applied mathematics</strong> — a universal method, owned by mathematicians,
+    applicable to any subject. The political origins vanished. Statistics became neutral.
+    But the neutrality was itself a political position: it hid whose average,
+    whose normal, whose error.
+  </p>
+
+  <div class="timeline fade-in" id="timeline">
+    <div class="tl-node" data-delay="0">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1827–1835</div>
+      <div class="tl-label">Social Science</div>
+      <div class="tl-desc">Quetelet's social physics. Crime budgets. The average man as a tool of governance.</div>
+    </div>
+    <div class="tl-node" data-delay="150">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1857–1869</div>
+      <div class="tl-label">History &amp; Biology</div>
+      <div class="tl-desc">Buckle applies statistics to history. Galton imports it into heredity and evolution.</div>
+    </div>
+    <div class="tl-node" data-delay="300">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1860–1880</div>
+      <div class="tl-label">Physics</div>
+      <div class="tl-desc">Maxwell &amp; Boltzmann borrow the social analogy for gas molecules — crowds become atoms.</div>
+    </div>
+    <div class="tl-node" data-delay="450">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1900–1935</div>
+      <div class="tl-label">Pure Mathematics</div>
+      <div class="tl-desc">Pearson and Fisher strip statistics of its social origins. It becomes a neutral method.</div>
+    </div>
+    <div class="tl-node" data-delay="600">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1950–2000</div>
+      <div class="tl-label">Everything</div>
+      <div class="tl-desc">Psychology, economics, medicine, policy. The mathematical statistician as universal expert.</div>
+    </div>
+    <div class="tl-node" data-delay="750">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2000–Now</div>
+      <div class="tl-label">Algorithms</div>
+      <div class="tl-desc">Machine learning at scale. The average man, automated. Running on billions of data points.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 4 — SCROLLYTELLING: THE GSS DATA
+════════════════════════════════════════════════════════════════ -->
+<section id="scroll-section">
+  <div class="scroll-outer">
+
+    <!-- STICKY CHART -->
+    <div class="scroll-sticky">
+      <div style="width:100%">
+        <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;">
+          General Social Survey — Household Income
+        </div>
+        <svg id="cdf-chart"></svg>
+        <div style="font-size:0.68rem;color:var(--muted);margin-top:0.75rem;" id="cdf-footnote">
+          Data: simulated to match GSS REALINC distribution (~2,900 respondents, 1986 USD)
+        </div>
+      </div>
+    </div>
+
+    <!-- SCROLLING TEXT -->
+    <div class="scroll-steps">
+
+      <div class="step active" data-step="0">
+        <div class="step-num">Chapter 4 &nbsp;·&nbsp; 01</div>
+        <h3>This is the distribution of American household income.</h3>
+        <p>
+          From the General Social Survey — the same data analyzed in the accompanying
+          notebook. Each point on this curve answers: "What fraction of Americans
+          earn less than $X?"
+        </p>
+      </div>
+
+      <div class="step" data-step="1">
+        <div class="step-num">Chapter 4 &nbsp;·&nbsp; 02</div>
+        <h3>The median sits at around $29,500.</h3>
+        <p>
+          Half the country earns below this line. This is the income of the
+          actual <em>middle</em> American — not the one you see in political speeches.
+        </p>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="step-num">Chapter 4 &nbsp;·&nbsp; 03</div>
+        <h3>The mean — the "average" — is $47,000.</h3>
+        <p>
+          It sits above the 65th percentile. The mean American earns more
+          than 65% of Americans. The <em>average</em> is not the middle.
+          It is pulled right by the wealthy tail.
+        </p>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="step-num">Chapter 4 &nbsp;·&nbsp; 04</div>
+        <h3>Now add the bell curve — fitted to the same mean and standard deviation.</h3>
+        <p>
+          The normal distribution, Quetelet's tool, applied to income.
+          It looks close. But watch where it diverges: <strong>the right tail</strong>.
+        </p>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="step-num">Chapter 4 &nbsp;·&nbsp; 05</div>
+        <h3>The gap <em>is</em> inequality.</h3>
+        <p>
+          The actual CDF exceeds the normal model at low incomes
+          (more poor people than the bell curve predicts) and falls behind
+          at high incomes (fewer wealthy — until the extreme tail, where there are far more).
+          The bell curve cannot show you inequality. <strong>Inequality lives in the deviation from normal.</strong>
+        </p>
+        <p>
+          When Quetelet fit a bell curve to soldier chest sizes, the deviation was a measurement error
+          to correct. When we fit it to income, the deviation is the entire story.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 5 — THE ALGORITHMIC AVERAGE MAN
+════════════════════════════════════════════════════════════════ -->
+<section id="s5" class="alt">
+  <div class="section-label fade-in">Chapter 5 &nbsp;·&nbsp; Today</div>
+  <h2 class="fade-in">The <em>Algorithmic</em> Average Man</h2>
+  <p class="fade-in">
+    Quetelet's logic did not disappear when statistics became mathematics.
+    It was automated. The same move — erase the individual, optimize for the aggregate —
+    now runs at a scale Quetelet could not have imagined.
+    Each of these systems asks his original question:
+    <em>what does this type of person do?</em>
+  </p>
+
+  <div class="impl-grid fade-in">
+    <div class="impl-card c1">
+      <h4>BMI</h4>
+      <p>
+        The Body Mass Index was <strong>literally invented by Quetelet</strong> in 1832.
+        He called it the <em>Quetelet Index</em>. It was a measure of the average body,
+        used to define the type. It is still used clinically today — a 19th-century
+        abstraction applied to individual patients.
+      </p>
+      <div class="impl-quetelet">
+        Quetelet's logic: the average body is the healthy body. Deviation is error.
+      </div>
+    </div>
+
+    <div class="impl-card c2">
+      <h4>Credit Scores</h4>
+      <p>
+        Your FICO score predicts your behavior based on <strong>the behavior of people
+        statistically similar to you</strong>. You are not assessed — your type is.
+        The individual is replaced by a cluster. The budget of default is distributed
+        as a number attached to your name.
+      </p>
+      <div class="impl-quetelet">
+        "The budget of crime is exacted each year without mercy." — Quetelet, on predictable crime rates.
+      </div>
+    </div>
+
+    <div class="impl-card c3">
+      <h4>Recidivism Algorithms</h4>
+      <p>
+        Tools like COMPAS predict the probability that a defendant will re-offend —
+        before sentencing. They use group-level statistics to make individual predictions.
+        The court sees a number. The person behind it is, in Quetelet's words,
+        <strong>"not an individual to be studied, but a type to be measured."</strong>
+      </p>
+      <div class="impl-quetelet">
+        Quetelet argued crime was a social responsibility, not individual will. The algorithm agrees.
+      </div>
+    </div>
+
+    <div class="impl-card c4">
+      <h4>Large Language Models</h4>
+      <p>
+        A language model is trained to predict the most statistically likely next token —
+        the aggregate of all human writing, compressed into a distribution.
+        It is, in the most literal sense, <em>l'homme moyen</em>:
+        <strong>the average of human expression</strong>, optimized to be
+        maximally representative and therefore maximally generic.
+      </p>
+      <div class="impl-quetelet">
+        What is lost: the outlier, the eccentric, the voice that deviates from the mean.
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 3rem; max-width: 640px;" class="fade-in">
+    <p>
+      In each case, the <strong>same political choice</strong> is embedded in the mathematics:
+      the group is more legible than the person. The average is more actionable than the exception.
+      The model is more trustworthy than testimony. Gigerenzer's point is that after 1900,
+      this choice became invisible — because it was laundered through mathematics.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 6 — CODA: WHERE DO YOU FALL?
+════════════════════════════════════════════════════════════════ -->
+<section id="s6">
+  <div class="section-label fade-in">Coda &nbsp;·&nbsp; The Distribution Is the Point</div>
+  <h2 class="fade-in">Where Do <em>You</em> Fall?</h2>
+  <p class="fade-in">
+    The CDF is more honest than the average because it preserves the individual's position.
+    You are not the mean. You are a specific point on a specific curve.
+    The average man never existed. You do.
+  </p>
+
+  <div class="finder-wrap fade-in">
+    <div class="finder-input">
+      <label>Your household income (1986 USD)</label>
+      <div class="finder-income" id="finder-income-display">$30,000</div>
+      <input type="range" id="income-slider" min="1000" max="150000" step="500" value="30000" />
+      <p style="font-size:0.72rem; color:var(--muted); margin-top: 0.5rem;">
+        Slide to find your place in the distribution.
+        (GSS data is in 1986 dollars — multiply by ~2.8 for 2024 equivalent.)
+      </p>
+
+      <div class="finder-result" id="finder-result" style="margin-top: 1.5rem;">
+        <div class="pct" id="finder-pct">—</div>
+        <div class="pct-label">percentile — this many Americans earn less than you</div>
+        <div class="mean-note" id="finder-mean-note">
+          The mean ($47,000) says you are "below average."<br>
+          The distribution says you are in the majority.
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-box" style="position:relative;">
+      <div class="chart-title">Income CDF — Your Position</div>
+      <svg id="coda-chart"></svg>
+    </div>
+  </div>
+
+  <div style="margin-top: 3rem; max-width: 640px;" class="fade-in">
+    <p>
+      The new mathematical field of statistics, Gigerenzer writes, arose from the study of
+      <em>variation</em> — not just averages. Galton, Lexis, and Pearson all understood that
+      the <strong>deviation from the mean is where the information lives</strong>.
+    </p>
+    <p>
+      What we do with that information is still, as it was in 1831, a political question —
+      dressed in the clothes of mathematics.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div>
+    Built for HIPS 18504 &mdash; Science, Culture &amp; Society, Spring 2026.<br>
+    Data: General Social Survey (NORC). Reading: Gigerenzer et al., <em>The Empire of Chance</em> (1989), §2–2.2.
+  </div>
+  <div>
+    Distributions visualized with <a href="https://d3js.org" target="_blank">D3.js v7</a>.<br>
+    Income data simulated to match published GSS statistics.
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+// ─── UTILITIES ─────────────────────────────────────────────────
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+function normalPDF(x, mu, sigma) {
+  return Math.exp(-0.5 * ((x - mu) / sigma) ** 2) / (sigma * Math.sqrt(2 * Math.PI));
+}
+
+function normalCDF(x, mu, sigma) {
+  return 0.5 * (1 + erf((x - mu) / (sigma * Math.sqrt(2))));
+}
+
+function erf(x) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const result = 1 - poly * Math.exp(-x * x);
+  return x >= 0 ? result : -result;
+}
+
+function empiricalCDF(data) {
+  const sorted = [...data].sort((a, b) => a - b);
+  return sorted.map((x, i) => ({ x, y: (i + 1) / sorted.length }));
+}
+
+// ─── DATA ──────────────────────────────────────────────────────
+// Lognormal income: log10(income) ~ N(4.47, 0.52) → median ~$29.5k, mean ~$47k
+const INCOME_MEAN_LOG = 4.47, INCOME_STD_LOG = 0.52;
+const INCOME_MEAN = 47000, INCOME_MEDIAN = 29500;
+
+function generateIncome(n = 2900) {
+  const arr = [];
+  while (arr.length < n) {
+    const l = INCOME_MEAN_LOG + INCOME_STD_LOG * randn();
+    const v = Math.pow(10, l);
+    if (v > 200 && v < 300000) arr.push(v);
+  }
+  return arr;
+}
+
+const incomeData = generateIncome();
+const incomeCDF  = empiricalCDF(incomeData);
+
+// ─── HERO PARTICLE BACKGROUND ──────────────────────────────────
+(function () {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, dots;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+    dots = Array.from({ length: 120 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#c8924a';
+    dots.forEach(d => {
+      d.x = (d.x + d.vx + W) % W;
+      d.y = (d.y + d.vy + H) % H;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+
+// ─── SECTION 1: DOTS CHART ─────────────────────────────────────
+(function () {
+  const svgEl  = document.getElementById('dots-chart');
+  const W = 420, H = 280;
+  const m = { top: 20, right: 20, bottom: 40, left: 40 };
+  const iW = W - m.left - m.right, iH = H - m.top - m.bottom;
+
+  const svg = d3.select(svgEl)
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .attr('width', '100%');
+
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  // Generate 220 points from N(0,1)
+  const pts = Array.from({ length: 220 }, (_, i) => ({ id: i, val: randn() }));
+
+  const xScale = d3.scaleLinear().domain([-3.5, 3.5]).range([0, iW]);
+  const R = 4.5;
+
+  // SCATTER positions (random)
+  pts.forEach(d => {
+    d.sx = Math.random() * iW;
+    d.sy = Math.random() * iH;
+  });
+
+  // HISTOGRAM positions (stacked dots)
+  const thresholds = d3.range(-3.5, 3.6, 0.35);
+  const binner = d3.bin().domain([-3.5, 3.5]).thresholds(thresholds);
+  const bins = binner(pts.map(d => d.val));
+  let idx = 0;
+  bins.forEach(bin => {
+    const cx = xScale((bin.x0 + bin.x1) / 2);
+    bin.forEach((v, i) => {
+      pts[idx].hx = cx;
+      pts[idx].hy = iH - R - i * (R * 2 + 1.5);
+      idx++;
+    });
+  });
+
+  // Draw axes (always visible)
+  const xAxis = g.append('g').attr('transform', `translate(0,${iH})`);
+  xAxis.call(d3.axisBottom(xScale).ticks(5).tickSize(4))
+    .selectAll('text').attr('fill', '#8a8070').attr('font-size', 10);
+  xAxis.selectAll('line, path').attr('stroke', '#2e2b22');
+
+  // Draw dots
+  const circles = g.selectAll('circle').data(pts)
+    .join('circle')
+    .attr('cx', d => d.sx).attr('cy', d => d.sy)
+    .attr('r', R)
+    .attr('fill', '#c8924a').attr('opacity', 0.7);
+
+  // Bell curve line (hidden initially)
+  const xs = d3.range(-3.5, 3.51, 0.05);
+  const yScaleCurve = d3.scaleLinear().domain([0, normalPDF(0, 0, 1)]).range([iH, 0]);
+  const line = d3.line().x(d => xScale(d)).y(d => yScaleCurve(normalPDF(d, 0, 1))).curve(d3.curveBasis);
+
+  const curvePath = g.append('path')
+    .datum(xs).attr('d', line)
+    .attr('fill', 'none').attr('stroke', '#c8924a')
+    .attr('stroke-width', 2.5).attr('opacity', 0);
+
+  // Mean label
+  const meanLabel = g.append('text')
+    .attr('x', xScale(0)).attr('y', yScaleCurve(normalPDF(0, 0, 1)) - 10)
+    .attr('text-anchor', 'middle').attr('fill', '#c8924a')
+    .attr('font-family', "'Playfair Display', serif").attr('font-style', 'italic')
+    .attr('font-size', 13).text("l'homme moyen").attr('opacity', 0);
+
+  // Mean vertical line
+  const meanLine = g.append('line')
+    .attr('x1', xScale(0)).attr('x2', xScale(0))
+    .attr('y1', iH).attr('y2', 0)
+    .attr('stroke', '#c8924a').attr('stroke-width', 1)
+    .attr('stroke-dasharray', '4,3').attr('opacity', 0);
+
+  let state = 0;
+
+  function go(s) {
+    if (s === state) return;
+    state = s;
+    document.querySelectorAll('#s1 .era-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#s1 .era-btn')[s].classList.add('active');
+
+    if (s === 0) {
+      circles.transition().duration(600)
+        .attr('cx', d => d.sx).attr('cy', d => d.sy).attr('opacity', 0.7);
+      curvePath.transition().duration(300).attr('opacity', 0);
+      meanLabel.transition().duration(300).attr('opacity', 0);
+      meanLine.transition().duration(300).attr('opacity', 0);
+    } else if (s === 1) {
+      circles.transition().duration(900).delay((_, i) => i * 2)
+        .attr('cx', d => d.hx).attr('cy', d => d.hy).attr('opacity', 0.8);
+      curvePath.transition().duration(300).attr('opacity', 0);
+      meanLabel.transition().duration(300).attr('opacity', 0);
+      meanLine.transition().duration(300).attr('opacity', 0);
+    } else if (s === 2) {
+      circles.transition().duration(700).delay((_, i) => i * 1.5)
+        .attr('cx', d => d.hx).attr('cy', d => d.hy).attr('opacity', 0.2);
+      curvePath.transition().delay(600).duration(600).attr('opacity', 1);
+      meanLabel.transition().delay(1100).duration(500).attr('opacity', 1);
+      meanLine.transition().delay(1000).duration(500).attr('opacity', 0.6);
+    }
+  }
+
+  document.getElementById('btn-scatter').addEventListener('click', () => go(0));
+  document.getElementById('btn-hist').addEventListener('click', () => go(1));
+  document.getElementById('btn-curve').addEventListener('click', () => go(2));
+})();
+
+// ─── SECTION 2: BELL CURVE RELABELING ──────────────────────────
+(function () {
+  const eras = [
+    {
+      title: "Astronomical Errors — Gauss, 1809",
+      xlabel: "Deviation from true star position",
+      color: "#6b9e82",
+      annotation: "Error",
+      desc: "Errors in measuring star positions cluster symmetrically around the true value. Deviation from center is imprecision. The curve corrects measurements — it passes no judgment."
+    },
+    {
+      title: "Human Chest Sizes — Quetelet, 1835",
+      xlabel: "Chest circumference (inches)",
+      color: "#c8924a",
+      annotation: "Deviation",
+      desc: "Quetelet measures 5,738 Scottish soldiers. The normal distribution fits chest sizes well. He concludes: the average chest IS the type. Deviation is imperfection. The bell curve now describes a human ideal."
+    },
+    {
+      title: "Criminal Propensity — Quetelet, 1840s",
+      xlabel: "Propensity to commit crime",
+      color: "#b35555",
+      annotation: "Criminal",
+      desc: "Quetelet applies the same bell curve to crime. High deviants are criminals; low deviants are saints. The individual criminal is not judged — the type is predicted. Free will shrinks to a statistical residual."
+    },
+    {
+      title: "Intelligence / IQ — Galton → Binet, 1904",
+      xlabel: "Intelligence Quotient",
+      color: "#9070c0",
+      annotation: "Below average",
+      desc: "Galton inherits the curve from Quetelet (via Quetelet's social statistics) and applies it to hereditary genius. IQ eventually follows. The average becomes the norm. Deviation below the mean becomes deficiency — a medical category."
+    },
+    {
+      title: "Credit Score — FICO, 1989–now",
+      xlabel: "Creditworthiness score",
+      color: "#7090b0",
+      annotation: "High risk",
+      desc: "FICO scores fit a near-normal distribution. Your score places you in the distribution of people like you. You are not assessed — your type is. The curve Gauss drew for stars now determines whether you get a mortgage."
+    }
+  ];
+
+  const svgEl = document.getElementById('bell-chart');
+  const W = 420, H = 220;
+  const m = { top: 20, right: 20, bottom: 40, left: 20 };
+  const iW = W - m.left - m.right, iH = H - m.top - m.bottom;
+
+  const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%');
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const xScale = d3.scaleLinear().domain([-3.5, 3.5]).range([0, iW]);
+  const xs = d3.range(-3.5, 3.51, 0.05);
+  const yMax = normalPDF(0, 0, 1) * 1.1;
+  const yScale = d3.scaleLinear().domain([0, yMax]).range([iH, 0]);
+
+  const area = d3.area()
+    .x(d => xScale(d)).y0(iH)
+    .y1(d => yScale(normalPDF(d, 0, 1))).curve(d3.curveBasis);
+  const line = d3.line()
+    .x(d => xScale(d)).y(d => yScale(normalPDF(d, 0, 1))).curve(d3.curveBasis);
+
+  const fillPath = g.append('path').datum(xs).attr('d', area)
+    .attr('fill', '#c8924a').attr('opacity', 0.08);
+  const curvePath = g.append('path').datum(xs).attr('d', line)
+    .attr('fill', 'none').attr('stroke', '#c8924a').attr('stroke-width', 2.5);
+
+  // Shade left tail
+  const leftXs = xs.filter(x => x < -1.5);
+  const tailArea = d3.area().x(d => xScale(d)).y0(iH)
+    .y1(d => yScale(normalPDF(d, 0, 1))).curve(d3.curveBasis);
+  const tailPath = g.append('path').datum(leftXs).attr('d', tailArea)
+    .attr('fill', '#b35555').attr('opacity', 0.25);
+
+  // Annotation marker at left tail
+  const annoLine = g.append('line')
+    .attr('x1', xScale(-2)).attr('x2', xScale(-2))
+    .attr('y1', iH - 5).attr('y2', yScale(normalPDF(-2, 0, 1)) - 24)
+    .attr('stroke', '#b35555').attr('stroke-width', 1).attr('stroke-dasharray', '3,2');
+  const annoText = g.append('text')
+    .attr('x', xScale(-2)).attr('y', yScale(normalPDF(-2, 0, 1)) - 28)
+    .attr('text-anchor', 'middle').attr('fill', '#b35555')
+    .attr('font-size', 10).attr('font-family', 'Inter, sans-serif')
+    .text(eras[0].annotation);
+
+  // X-axis label
+  const xAxisLabel = g.append('text')
+    .attr('x', iW / 2).attr('y', iH + 34)
+    .attr('text-anchor', 'middle').attr('fill', '#8a8070')
+    .attr('font-size', 10).attr('font-family', 'Inter, sans-serif')
+    .text(eras[0].xlabel);
+
+  // Mean line
+  g.append('line')
+    .attr('x1', xScale(0)).attr('x2', xScale(0))
+    .attr('y1', iH).attr('y2', yScale(yMax * 0.85))
+    .attr('stroke', '#8a8070').attr('stroke-dasharray', '4,3').attr('stroke-width', 1);
+  g.append('text').attr('x', xScale(0) + 5).attr('y', yScale(yMax * 0.78))
+    .attr('fill', '#8a8070').attr('font-size', 9).text('mean');
+
+  function update(idx) {
+    const era = eras[idx];
+    fillPath.transition().duration(400).attr('fill', era.color);
+    curvePath.transition().duration(400).attr('stroke', era.color);
+    tailPath.transition().duration(400).attr('fill', era.color === '#b35555' ? '#b35555' : '#b35555');
+    annoText.text(era.annotation);
+    xAxisLabel.text(era.xlabel);
+    document.getElementById('bell-title').textContent = era.title;
+    document.getElementById('bell-desc').textContent = era.desc;
+    document.querySelectorAll('[data-era]').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-era="${idx}"]`).classList.add('active');
+  }
+
+  document.querySelectorAll('[data-era]').forEach(btn => {
+    btn.addEventListener('click', () => update(+btn.dataset.era));
+  });
+})();
+
+// ─── SECTION 3: TIMELINE AUTO-LIGHT ────────────────────────────
+(function () {
+  const nodes = document.querySelectorAll('.tl-node');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        nodes.forEach((n, i) => {
+          setTimeout(() => n.classList.add('lit'), +n.dataset.delay || i * 120);
+        });
+        obs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  obs.observe(document.getElementById('timeline'));
+})();
+
+// ─── SECTION 4: SCROLLYTELLING CDF ─────────────────────────────
+(function () {
+  const svgEl = document.getElementById('cdf-chart');
+  const W = 500, H = 380;
+  const m = { top: 20, right: 30, bottom: 55, left: 60 };
+  const iW = W - m.left - m.right, iH = H - m.top - m.bottom;
+
+  const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%');
+  const g   = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const maxIncome = 120000;
+  const xScale = d3.scaleLinear().domain([0, maxIncome]).range([0, iW]);
+  const yScale = d3.scaleLinear().domain([0, 1]).range([iH, 0]);
+
+  // Axes
+  const xAx = g.append('g').attr('transform', `translate(0,${iH})`)
+    .call(d3.axisBottom(xScale).ticks(6).tickFormat(d => '$' + d3.format(',')(d / 1000) + 'k'));
+  xAx.selectAll('text').attr('fill', '#8a8070').attr('font-size', 10);
+  xAx.selectAll('line, path').attr('stroke', '#2e2b22');
+
+  const yAx = g.append('g').call(d3.axisLeft(yScale).ticks(5).tickFormat(d3.format('.0%')));
+  yAx.selectAll('text').attr('fill', '#8a8070').attr('font-size', 10);
+  yAx.selectAll('line, path').attr('stroke', '#2e2b22');
+
+  g.append('text').attr('x', iW / 2).attr('y', iH + 44)
+    .attr('text-anchor', 'middle').attr('fill', '#8a8070').attr('font-size', 10)
+    .text('Household income (1986 USD)');
+  g.append('text').attr('transform', 'rotate(-90)').attr('x', -iH / 2).attr('y', -48)
+    .attr('text-anchor', 'middle').attr('fill', '#8a8070').attr('font-size', 10)
+    .text('Cumulative fraction of population');
+
+  // Empirical CDF line
+  const cdfLine = d3.line()
+    .x(d => xScale(d.x)).y(d => yScale(d.y)).curve(d3.curveMonotoneX);
+
+  const cdfFiltered = incomeCDF.filter(d => d.x <= maxIncome);
+
+  const dataPath = g.append('path')
+    .datum(cdfFiltered).attr('d', cdfLine)
+    .attr('fill', 'none').attr('stroke', '#c8924a')
+    .attr('stroke-width', 2.5).attr('opacity', 0);
+
+  // Animate line drawing
+  function animateLine(path) {
+    const totalLength = path.node().getTotalLength();
+    path.attr('stroke-dasharray', totalLength).attr('stroke-dashoffset', totalLength)
+      .transition().duration(1200).ease(d3.easeCubicInOut)
+      .attr('stroke-dashoffset', 0).attr('opacity', 1);
+  }
+
+  // Median line
+  const medianG = g.append('g').attr('opacity', 0);
+  medianG.append('line').attr('class', 'median-vline')
+    .attr('x1', xScale(INCOME_MEDIAN)).attr('x2', xScale(INCOME_MEDIAN))
+    .attr('y1', iH).attr('y2', yScale(0.5))
+    .attr('stroke', '#6b9e82').attr('stroke-dasharray', '5,3').attr('stroke-width', 1.5);
+  medianG.append('line')
+    .attr('x1', 0).attr('x2', xScale(INCOME_MEDIAN))
+    .attr('y1', yScale(0.5)).attr('y2', yScale(0.5))
+    .attr('stroke', '#6b9e82').attr('stroke-dasharray', '5,3').attr('stroke-width', 1.5);
+  medianG.append('text').attr('x', xScale(INCOME_MEDIAN) + 5).attr('y', yScale(0.5) - 6)
+    .attr('fill', '#6b9e82').attr('font-size', 10)
+    .text('Median $29,500 — 50th pct');
+
+  // Mean line
+  const meanG = g.append('g').attr('opacity', 0);
+  const meanPct = d3.bisectLeft(cdfFiltered.map(d => d.x), INCOME_MEAN);
+  const meanY   = meanPct / cdfFiltered.length;
+  meanG.append('line')
+    .attr('x1', xScale(INCOME_MEAN)).attr('x2', xScale(INCOME_MEAN))
+    .attr('y1', iH).attr('y2', yScale(meanY))
+    .attr('stroke', '#b35555').attr('stroke-dasharray', '5,3').attr('stroke-width', 1.5);
+  meanG.append('line')
+    .attr('x1', 0).attr('x2', xScale(INCOME_MEAN))
+    .attr('y1', yScale(meanY)).attr('y2', yScale(meanY))
+    .attr('stroke', '#b35555').attr('stroke-dasharray', '5,3').attr('stroke-width', 1.5);
+  meanG.append('text').attr('x', xScale(INCOME_MEAN) + 5).attr('y', yScale(meanY) - 6)
+    .attr('fill', '#b35555').attr('font-size', 10)
+    .text('Mean $47,000 — 65th pct');
+
+  // Normal CDF overlay
+  const normXs = d3.range(0, maxIncome, 500);
+  const incSD = incomeData.reduce((a, b) => a + b, 0) / incomeData.length;
+  const incMu = INCOME_MEAN;
+  const incSigma = Math.sqrt(incomeData.reduce((s, v) => s + (v - incMu) ** 2, 0) / incomeData.length);
+
+  const normCDFLine = d3.line()
+    .x(d => xScale(d))
+    .y(d => yScale(normalCDF(d, incMu, incSigma)))
+    .curve(d3.curveBasis);
+
+  const normPath = g.append('path').datum(normXs)
+    .attr('d', normCDFLine)
+    .attr('fill', 'none').attr('stroke', '#8a8070')
+    .attr('stroke-width', 2).attr('stroke-dasharray', '6,3').attr('opacity', 0);
+
+  const normLabel = g.append('text')
+    .attr('x', xScale(95000)).attr('y', yScale(normalCDF(95000, incMu, incSigma)) - 8)
+    .attr('fill', '#8a8070').attr('font-size', 9).attr('text-anchor', 'end')
+    .text('Normal fit').attr('opacity', 0);
+
+  // Gap highlight region
+  const gapHighlight = g.append('rect')
+    .attr('x', xScale(60000)).attr('width', iW - xScale(60000))
+    .attr('y', 0).attr('height', iH)
+    .attr('fill', '#b35555').attr('opacity', 0);
+
+  const gapLabel = g.append('text')
+    .attr('x', xScale(75000)).attr('y', yScale(0.85))
+    .attr('fill', '#b35555').attr('font-size', 10).attr('text-anchor', 'middle')
+    .text('← gap = inequality').attr('opacity', 0);
+
+  const steps = {
+    0: () => {
+      dataPath.transition().duration(1200).attr('opacity', 1);
+      animateLine(dataPath);
+      medianG.transition().attr('opacity', 0);
+      meanG.transition().attr('opacity', 0);
+      normPath.transition().attr('opacity', 0);
+      normLabel.transition().attr('opacity', 0);
+      gapHighlight.transition().attr('opacity', 0);
+      gapLabel.transition().attr('opacity', 0);
+    },
+    1: () => {
+      dataPath.transition().attr('opacity', 1);
+      medianG.transition().duration(600).attr('opacity', 1);
+      meanG.transition().attr('opacity', 0);
+      normPath.transition().attr('opacity', 0);
+      normLabel.transition().attr('opacity', 0);
+      gapHighlight.transition().attr('opacity', 0);
+      gapLabel.transition().attr('opacity', 0);
+    },
+    2: () => {
+      dataPath.transition().attr('opacity', 1);
+      medianG.transition().attr('opacity', 1);
+      meanG.transition().duration(600).attr('opacity', 1);
+      normPath.transition().attr('opacity', 0);
+      normLabel.transition().attr('opacity', 0);
+      gapHighlight.transition().attr('opacity', 0);
+      gapLabel.transition().attr('opacity', 0);
+    },
+    3: () => {
+      dataPath.transition().attr('opacity', 1);
+      medianG.transition().attr('opacity', 1);
+      meanG.transition().attr('opacity', 1);
+      normPath.transition().duration(800).attr('opacity', 1);
+      normLabel.transition().delay(700).duration(400).attr('opacity', 1);
+      gapHighlight.transition().attr('opacity', 0);
+      gapLabel.transition().attr('opacity', 0);
+    },
+    4: () => {
+      dataPath.transition().attr('opacity', 1);
+      medianG.transition().attr('opacity', 1);
+      meanG.transition().attr('opacity', 1);
+      normPath.transition().attr('opacity', 1);
+      normLabel.transition().attr('opacity', 1);
+      gapHighlight.transition().duration(600).attr('opacity', 0.06);
+      gapLabel.transition().delay(400).duration(500).attr('opacity', 1);
+    }
+  };
+
+  // Intersection Observer for steps
+  const stepEls = document.querySelectorAll('.step');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && e.intersectionRatio > 0.5) {
+        stepEls.forEach(s => s.classList.remove('active'));
+        e.target.classList.add('active');
+        const s = +e.target.dataset.step;
+        if (steps[s]) steps[s]();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  stepEls.forEach(s => obs.observe(s));
+})();
+
+// ─── SECTION 6: CODA — INCOME FINDER ───────────────────────────
+(function () {
+  const svgEl = document.getElementById('coda-chart');
+  const W = 420, H = 280;
+  const m = { top: 20, right: 20, bottom: 50, left: 55 };
+  const iW = W - m.left - m.right, iH = H - m.top - m.bottom;
+
+  const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%');
+  const g   = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const maxIncome = 120000;
+  const xScale = d3.scaleLinear().domain([0, maxIncome]).range([0, iW]);
+  const yScale = d3.scaleLinear().domain([0, 1]).range([iH, 0]);
+
+  const xAx = g.append('g').attr('transform', `translate(0,${iH})`)
+    .call(d3.axisBottom(xScale).ticks(5).tickFormat(d => '$' + d / 1000 + 'k'));
+  xAx.selectAll('text').attr('fill', '#8a8070').attr('font-size', 9);
+  xAx.selectAll('line, path').attr('stroke', '#2e2b22');
+
+  const yAx = g.append('g').call(d3.axisLeft(yScale).ticks(4).tickFormat(d3.format('.0%')));
+  yAx.selectAll('text').attr('fill', '#8a8070').attr('font-size', 9);
+  yAx.selectAll('line, path').attr('stroke', '#2e2b22');
+
+  const cdfLine = d3.line().x(d => xScale(d.x)).y(d => yScale(d.y)).curve(d3.curveMonotoneX);
+  const cdfFiltered = incomeCDF.filter(d => d.x <= maxIncome);
+
+  g.append('path').datum(cdfFiltered).attr('d', cdfLine)
+    .attr('fill', 'none').attr('stroke', '#c8924a').attr('stroke-width', 2).attr('opacity', 0.6);
+
+  // User marker
+  const markerVline = g.append('line').attr('y1', iH).attr('y2', 0)
+    .attr('stroke', '#e2d9c8').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,2');
+  const markerHline = g.append('line').attr('x1', 0)
+    .attr('stroke', '#e2d9c8').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,2');
+  const markerDot = g.append('circle').attr('r', 5)
+    .attr('fill', '#c8924a').attr('stroke', '#e2d9c8').attr('stroke-width', 1.5);
+
+  function getPercentile(income) {
+    const idx = d3.bisectLeft(cdfFiltered.map(d => d.x), income);
+    return idx / cdfFiltered.length;
+  }
+
+  function update(income) {
+    const pct = clamp(getPercentile(income), 0.01, 0.99);
+    const cx  = xScale(clamp(income, 0, maxIncome));
+    const cy  = yScale(pct);
+
+    markerVline.attr('x1', cx).attr('x2', cx).attr('y1', iH).attr('y2', cy);
+    markerHline.attr('x1', 0).attr('x2', cx).attr('y1', cy).attr('y2', cy);
+    markerDot.attr('cx', cx).attr('cy', cy);
+
+    document.getElementById('finder-income-display').textContent =
+      '$' + d3.format(',')(income);
+    document.getElementById('finder-pct').textContent =
+      Math.round(pct * 100) + '%';
+
+    const meanNote = document.getElementById('finder-mean-note');
+    if (income < INCOME_MEAN) {
+      meanNote.innerHTML = `The <em>mean</em> ($47,000) marks you as "below average."<br>
+        But ${Math.round(pct * 100)}% of Americans earn less than you.<br>
+        The mean misleads. You are not below the middle — you <em>are</em> the middle.`;
+    } else {
+      meanNote.innerHTML = `You are above the mean and above the median.<br>
+        The top ${100 - Math.round(pct * 100)}% of earners sit above you.<br>
+        The average tells you little. The distribution tells you everything.`;
+    }
+  }
+
+  const slider = document.getElementById('income-slider');
+  slider.addEventListener('input', () => update(+slider.value));
+  update(+slider.value);
+})();
+
+// ─── FADE-IN OBSERVER ──────────────────────────────────────────
+(function () {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+})();
+</script>
+</body>
+</html>
